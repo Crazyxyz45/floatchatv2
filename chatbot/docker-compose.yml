@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: floatchat_postgres
+    environment:
+      POSTGRES_USER: floatchat_user
+      POSTGRES_PASSWORD: floatchat_password
+      POSTGRES_DB: floatchat
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: floatchat_app
+    ports:
+      - "8501:8501"
+    environment:
+      - DATABASE_URL=postgresql://floatchat_user:floatchat_password@postgres:5432/floatchat
+    depends_on:
+      - postgres
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
